@@ -14,13 +14,14 @@
   <meta name="apple-mobile-web-app-title" content="Hyrule Bar" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Preconnect to external hosts for faster initial load -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <script data-goatcounter="https://thehyrulebar.goatcounter.com/count"
-        async src="https://gc.zgo.at/count.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
   
   <style>
     body {
@@ -306,6 +307,8 @@
 
     let state = { games: [], comments: [], posts: [], gameTypes: DEFAULT_GAME_TYPES, guides: [] };
     let isFetching = false;
+    let hasLoadedOnce = false;
+    let lastCachedString = '';
 
     async function fetchFreshData(isManual = false) {
       if (isFetching || !API_URL || API_URL.includes("PASTE_YOUR")) return;
@@ -320,17 +323,28 @@
         const res = await fetch(API_URL, { cache: 'no-store' });
         const fresh = await res.json();
         if (fresh && Array.isArray(fresh.games)) {
-          state = {
+          const nextState = {
             ...state,
             ...fresh,
             gameTypes: (fresh.gameTypes && fresh.gameTypes.length) ? fresh.gameTypes : DEFAULT_GAME_TYPES
           };
-          localStorage.setItem('hyrule_bar_cache', JSON.stringify(state));
-          renderAll();
+          const serialized = JSON.stringify(nextState);
+          const firstLoad = !hasLoadedOnce;
+          hasLoadedOnce = true;
+
+          // Only re-render DOM if this is the first load or sheet data actually changed
+          if (firstLoad || serialized !== lastCachedString) {
+            lastCachedString = serialized;
+            state = nextState;
+            localStorage.setItem('hyrule_bar_cache', serialized);
+            renderAll();
+          }
           if (isManual) showToast('✅ Refresh လုပ်ပြီးပါပြီ');
         }
       } catch (err) {
         console.warn("Using cached data:", err);
+        hasLoadedOnce = true;
+        renderAll();
         if (isManual) showToast('⚠️ အင်တာနက်လိုင်း စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ');
       } finally {
         isFetching = false;
@@ -346,12 +360,18 @@
     async function init() {
       const cached = localStorage.getItem('hyrule_bar_cache');
       if (cached) {
-        const parsed = JSON.parse(cached);
-        state = {
-          ...state,
-          ...parsed,
-          gameTypes: (parsed.gameTypes && parsed.gameTypes.length) ? parsed.gameTypes : DEFAULT_GAME_TYPES
-        };
+        try {
+          const parsed = JSON.parse(cached);
+          lastCachedString = cached;
+          hasLoadedOnce = true;
+          state = {
+            ...state,
+            ...parsed,
+            gameTypes: (parsed.gameTypes && parsed.gameTypes.length) ? parsed.gameTypes : DEFAULT_GAME_TYPES
+          };
+        } catch (e) {
+          localStorage.removeItem('hyrule_bar_cache');
+        }
       }
       renderAll();
       await fetchFreshData(false);
@@ -411,7 +431,7 @@
             ${escapeHtml(c.title)}
           </h3>
           <div class="text-xs sm:text-sm text-slate-700 mm-text whitespace-pre-line pt-1">
-            ${escapeHtml(c.content)}
+            ${linkifyText(c.content)}
           </div>
         </div>
       `).join('');
@@ -420,13 +440,13 @@
       document.getElementById('gameTypesNotes').innerHTML = notes.map(n => `
         <div class="flex items-start gap-2.5">
           <span class="text-rose-400 font-extrabold text-sm mt-0.5 shrink-0">✓</span>
-          <p class="text-xs sm:text-sm text-slate-200 mm-text whitespace-pre-line">${escapeHtml(n.content)}</p>
+          <p class="text-xs sm:text-sm text-slate-200 mm-text whitespace-pre-line">${linkifyText(n.content)}</p>
         </div>
       `).join('');
     }
 
     // TAB 3: Virtual Game Card Installation Guide Only
-  let activeGuideSubTab = 'install'; // 'install' | 'delete' | 'app'
+    let activeGuideSubTab = 'install'; // 'install' | 'delete' | 'app'
 
     function switchGuideSubTab(subTab) {
       activeGuideSubTab = subTab;
@@ -512,7 +532,7 @@
 
               ${safeImgSrc ? `
                 <a href="${safeImgSrc}" target="_blank" rel="noopener" class="block group relative rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
-                  <img src="${safeImgSrc}" alt="${escapeHtml(stepLabel)}" loading="lazy"
+                  <img src="${safeImgSrc}" alt="${escapeHtml(stepLabel)}" loading="lazy" decoding="async"
                     class="w-full h-auto object-contain max-h-[420px] mx-auto group-hover:scale-[1.01] transition" />
                   <span class="absolute bottom-2 right-2 bg-slate-950/80 text-slate-300 text-[10px] px-2 py-0.5 rounded-md border border-slate-700">
                     🔍 Tap to zoom
@@ -520,7 +540,7 @@
                 </a>` : ''}
 
               ${s.content ? `
-                <p class="text-sm text-slate-200 mm-text whitespace-pre-line pt-1">${escapeHtml(s.content)}</p>
+                <p class="text-sm text-slate-200 mm-text whitespace-pre-line pt-1">${linkifyText(s.content)}</p>
               ` : ''}
             </div>
           </article>
@@ -545,17 +565,32 @@
 
     function renderShelf(list) {
       const grid = document.getElementById('shelfGrid');
-      document.getElementById('gameCount').textContent = `${list.length} Games`;
+      document.getElementById('gameCount').textContent = hasLoadedOnce ? `${list.length} Games` : 'Loading...';
       const desktopCount = document.getElementById('desktopGameCount');
-      if (desktopCount) desktopCount.textContent = `${list.length} Games`;
+      if (desktopCount) desktopCount.textContent = hasLoadedOnce ? `${list.length} Games` : '';
 
-      grid.innerHTML = list.map((g) => {
+      // Show instant skeleton cards on first-ever visit while Google Sheet fetches
+      if (!hasLoadedOnce && !list.length) {
+        grid.innerHTML = Array(8).fill(`
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden animate-pulse">
+            <div class="game-case w-full bg-slate-800"></div>
+            <div class="p-3 space-y-2">
+              <div class="h-3.5 bg-slate-800 rounded w-3/4"></div>
+              <div class="h-3 bg-slate-800 rounded w-1/2"></div>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      grid.innerHTML = list.map((g, idx) => {
         const realIdx = state.games.indexOf(g);
+        const eagerAttrs = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
         return `
           <div onclick="openGameModal(${realIdx})"
             class="group bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 rounded-2xl overflow-hidden shadow-lg cursor-pointer transition active:scale-[0.98] flex flex-col">
             <div class="relative game-case w-full bg-slate-800 overflow-hidden shrink-0">
-              <img src="${g.cover}" alt="${g.title}" loading="lazy"
+              <img src="${g.cover}" alt="${escapeHtml(g.title)}" ${eagerAttrs} decoding="async"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               ${g.score ? `
                 <span class="absolute top-2 right-2 bg-slate-950/85 backdrop-blur-xs text-amber-400 border border-amber-500/30 text-[11px] font-bold px-2 py-0.5 rounded-lg shadow">
@@ -563,9 +598,9 @@
                 </span>` : ''}
             </div>
             <div class="p-3 flex-1 flex flex-col justify-between">
-              <h2 class="font-bold text-xs sm:text-sm text-slate-100 line-clamp-2 leading-snug">${g.title}</h2>
+              <h2 class="font-bold text-xs sm:text-sm text-slate-100 line-clamp-2 leading-snug">${escapeHtml(g.title)}</h2>
               <div class="flex items-center justify-between gap-1.5 mt-2">
-                <p class="text-xs font-bold text-emerald-400 truncate">${g.price || '—'}</p>
+                <p class="text-xs font-bold text-emerald-400 truncate">${escapeHtml(g.price || '—')}</p>
                 ${getAvailabilityBadge(g.availability)}
               </div>
             </div>
@@ -616,37 +651,37 @@
         : `
             <div class="bg-slate-800/40 border border-slate-800 rounded-2xl p-4">
               <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">Hyrule Bar Review</h3>
-              <p class="text-sm text-slate-200 mm-text whitespace-pre-line">${escapeHtml(g.review || 'No review written yet.')}</p>
+              <p class="text-sm text-slate-200 mm-text whitespace-pre-line">${linkifyText(g.review || 'No review written yet.')}</p>
             </div>
           `;
 
       document.getElementById('gameDrawerBody').innerHTML = `
         <div class="flex gap-4 items-start">
-          <img src="${g.cover}" alt="${g.title}" class="w-24 sm:w-28 game-case object-cover rounded-xl border border-slate-700 shadow-md shrink-0" />
+          <img src="${g.cover}" alt="${escapeHtml(g.title)}" class="w-24 sm:w-28 game-case object-cover rounded-xl border border-slate-700 shadow-md shrink-0" />
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-1.5">
-              ${g.platform ? `<span class="text-[11px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30 px-2 py-0.5 rounded-md">${g.platform}</span>` : ''}
-              ${g.releaseYear ? `<span class="text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-md">${g.releaseYear}</span>` : ''}
-              ${g.score ? `<span class="text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-md">★ ${g.score}</span>` : ''}
+              ${g.platform ? `<span class="text-[11px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30 px-2 py-0.5 rounded-md">${escapeHtml(g.platform)}</span>` : ''}
+              ${g.releaseYear ? `<span class="text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-md">${escapeHtml(g.releaseYear)}</span>` : ''}
+              ${g.score ? `<span class="text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-md">★ ${escapeHtml(g.score)}</span>` : ''}
               ${getAvailabilityBadge(g.availability)}
             </div>
-            <h2 class="text-base sm:text-lg font-extrabold text-white leading-snug">${g.title}</h2>
-            <p class="text-sm font-bold text-emerald-400">${g.price || ''}</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(g.title)}</h2>
+            <p class="text-sm font-bold text-emerald-400">${escapeHtml(g.price || '')}</p>
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-2 bg-slate-950/70 border border-slate-800 p-3 rounded-2xl text-center">
           <div>
             <span class="block text-[10px] uppercase tracking-wider text-slate-400">Genre</span>
-            <span class="text-xs font-semibold text-slate-200">${g.genre || '—'}</span>
+            <span class="text-xs font-semibold text-slate-200">${escapeHtml(g.genre || '—')}</span>
           </div>
           <div class="border-x border-slate-800">
             <span class="block text-[10px] uppercase tracking-wider text-slate-400">Players</span>
-            <span class="text-xs font-semibold text-slate-200">${g.players || '—'}</span>
+            <span class="text-xs font-semibold text-slate-200">${escapeHtml(g.players || '—')}</span>
           </div>
           <div>
             <span class="block text-[10px] uppercase tracking-wider text-slate-400">Size</span>
-            <span class="text-xs font-semibold text-slate-200">${g.fileSize || '—'}</span>
+            <span class="text-xs font-semibold text-slate-200">${escapeHtml(g.fileSize || '—')}</span>
           </div>
         </div>
 
@@ -704,7 +739,7 @@
     function populateGameDropdown() {
       const select = document.getElementById('chatGameTag');
       select.innerHTML = `<option value="General">General Chat</option>` +
-        state.games.map(g => `<option value="${g.title}">${g.title}</option>`).join('');
+        state.games.map(g => `<option value="${escapeHtml(g.title)}">${escapeHtml(g.title)}</option>`).join('');
     }
 
     function renderComments() {
@@ -874,5 +909,9 @@
       });
     }
   </script>
+
+  <!-- Non-blocking GoatCounter Analytics -->
+  <script data-goatcounter="https://thehyrulebar.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
