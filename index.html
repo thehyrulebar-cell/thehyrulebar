@@ -53,7 +53,7 @@
           </div>
           <div class="min-w-0">
             <h1 class="text-lg font-extrabold tracking-tight text-amber-400 leading-none truncate">The Hyrule Bar</h1>
-            <p class="text-[11px] text-slate-400 mt-0.5 truncate">Nintendo Switch 2 Game Reviews and Virtual Game Cards</p>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate">Nintendo Switch 2 Game Reviews &amp; Digital Accounts</p>
           </div>
         </div>
 
@@ -101,7 +101,7 @@
         </button>
         <button id="navTab-types" onclick="switchMainTab('types')"
           class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
-          <span>💳</span><span>How It Works</span>
+          <span>💳</span><span>Primary &amp; Non-primary</span>
         </button>
         <button id="navTab-guide" onclick="switchMainTab('guide')"
           class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
@@ -137,14 +137,14 @@
     <div id="shelfGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
   </main>
 
-  <!-- TAB 2: How Virtual Game Cards Work (Controlled by 'GameTypes' tab in Sheet) -->
+  <!-- TAB 2: How Primary (P) & Non-primary (NP) Work (Controlled by 'GameTypes' tab in Sheet) -->
   <section id="view-types" class="hidden max-w-4xl mx-auto px-4 pt-6 space-y-6">
     <h2 id="gameTypesHeading" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight mm-text">
-      NS ရဲ့ Virtual Game Card (VGC) ဆိုတာဘာလဲ?
+      Primary (P) နှင့် Non-primary (NP) ကွာခြားချက်
     </h2>
 
     <!-- White Info Card(s) -->
-    <div id="gameTypesCards" class="grid grid-cols-1 gap-4 sm:gap-5"></div>
+    <div id="gameTypesCards" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
 
     <!-- Checkmark Notes List Below -->
     <div id="gameTypesNotes" class="space-y-3 pt-1"></div>
@@ -169,26 +169,30 @@
     </div>
   </section>
 
-  <!-- TAB 3: Virtual Game Card Installation & Removal Guide -->
+  <!-- TAB 3: Primary (P) & Non-primary (NP) Installation & Removal Guide -->
   <section id="view-guide" class="hidden max-w-4xl mx-auto px-4 pt-6 space-y-5">
     <div class="space-y-1">
-      <h2 class="text-xl sm:text-2xl font-extrabold text-white">📖 Virtual Game Card လမ်းညွှန်</h2>
-      <p class="text-xs sm:text-sm text-slate-400 mm-text">ဂိမ်းစတင်ချိတ်ဆက်နည်းနှင့် ငှားရမ်းမှုပြီးဆုံးချိန် ပြန်လည်ဖြုတ်သိမ်းနည်း အဆင့်ဆင့်</p>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white">📖 ချိတ်ဆက်နည်းနှင့် ပြန်ဖြုတ်နည်း လမ်းညွှန်</h2>
+      <p class="text-xs sm:text-sm text-slate-400 mm-text">Primary (P) / Non-primary (NP) စတင်ချိတ်ဆက်နည်းနှင့် ငှားရမ်းမှုပြီးဆုံးချိန် ပြန်လည်ဖြုတ်သိမ်းနည်း အဆင့်ဆင့်</p>
     </div>
 
-    <!-- Sub-Tab Toggle: Install vs Delete/Eject vs Phone App -->
-    <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+    <!-- Sub-Tab Toggle: Primary Install vs Non-primary Install vs Delete/Eject vs Phone App -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
       <button id="guideSubTab-install" type="button" onclick="switchGuideSubTab('install')"
-        class="py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow">
-        <span>📥</span><span>VGC ထည့်နည်း</span>
+        class="py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow">
+        <span>📥</span><span>Primary (P) ထည့်နည်း</span>
+      </button>
+      <button id="guideSubTab-np" type="button" onclick="switchGuideSubTab('np')"
+        class="py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
+        <span>🌐</span><span>Non-primary (NP) ထည့်နည်း</span>
       </button>
       <button id="guideSubTab-delete" type="button" onclick="switchGuideSubTab('delete')"
-        class="py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
-        <span>🗑️</span><span>User ပြန်ဖြုတ်နည်း</span>
+        class="py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
+        <span>🗑️</span><span>User ဖြုတ်နည်း</span>
       </button>
       <button id="guideSubTab-app" type="button" onclick="switchGuideSubTab('app')"
-        class="py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
-        <span>📱</span><span>ဖုန်းထဲသို့ App သွင်းနည်း</span>
+        class="py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
+        <span>📱</span><span>App သွင်းနည်း</span>
       </button>
     </div>
 
@@ -226,9 +230,7 @@
       </div>
       <div id="gameDrawerBody" class="overflow-y-auto px-5 pb-6 pt-2 space-y-4"></div>
       <div class="p-4 border-t border-slate-800 bg-slate-950/80 flex flex-col gap-2">
-        <button id="drawerRentBtn" type="button"
-          class="w-full py-2.5 px-4 rounded-xl bg-[#0084FF] hover:bg-[#0073e6] text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99] shadow-lg shadow-blue-500/20">
-        </button>
+        <div id="drawerRentActions" class="flex flex-col gap-2"></div>
         <div class="flex gap-2">
           <button id="askAboutGameBtn" type="button"
             class="flex-1 py-2.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold text-sm hover:bg-amber-500/25">
@@ -287,21 +289,27 @@
     const DEFAULT_GAME_TYPES = [
       {
         section: "header",
-        title: "NS ရဲ့ Virtual Game Card (VGC) ဆိုတာဘာလဲ?"
+        title: "Primary (P) နှင့် Non-primary (NP) ကွာခြားချက်"
       },
       {
         section: "card",
-        code: "VGC",
-        title: "Virtual Game Card",
+        code: "P",
+        title: "Primary (Virtual Game Card)",
         content: "Cartridge အစစ်တစ်ချပ်လို မိမိစက်ထဲ တိုက်ရိုက် Load လုပ်ပြီး ကိုယ်ပိုင် User နဲ့ ဆော့ကစားပေးရပါမယ်။ (ကျွန်တော်ပေးသော Account User နဲ့ ဆော့လို့မရပါ။)\n\nကိုယ်ပိုင် User Account နဲ့ Wi-Fi ဖွင့်ပြီးဆော့လို့ရသလို ပိတ်ပြီး Offline လည်း အချိန်မရွေး ဆော့လို့ရပါတယ်။ (Online Multiplayer ပါဆော့လို့ရ)"
       },
       {
-        section: "note",
-        content: "တစ်ကြိမ်ငှားရမ်းလျှင် ၁၄ ရက် (2 Weeks) အသုံးပြုနိုင်ပြီး မိမိကိုယ်ပိုင် Save Data ဖြင့် စိတ်ကြိုက်ဆော့ကစားနိုင်ပါသည်။"
+        section: "card",
+        code: "NP",
+        title: "Non-primary (Online License)",
+        content: "ကျွန်တော်ပေးသော User Account ထဲသို့ ဝင်ပြီး ဆော့ကစားရမည့် စနစ်ဖြစ်ပါသည်။\n\nဂိမ်းစဖွင့်ချိန်တွင် Wi-Fi (Internet) ချိတ်ဆက်ထားရန် လိုအပ်ပြီး စျေးနှုန်း ပိုမိုသက်သာစွာဖြင့် ဆော့ကစားနိုင်ပါသည်။"
       },
       {
         section: "note",
-        content: "Nintendo ကနေ တရားဝင် သတ်မှတ်ထားတဲ့ Virtual Game Card စနစ်အတိုင်း ငှားရမ်းပေးတာဖြစ်လို့ Ban ခံရမှာ စိတ်ပူစရာမလိုဘဲ ယုံကြည်စိတ်ချစွာ ငှားရမ်းနိုင်ပါတယ်။"
+        content: "တစ်ကြိမ်ငှားရမ်းလျှင် ၁၄ ရက် (2 Weeks) အသုံးပြုနိုင်ပြီး မိမိ Save Data ဖြင့် စိတ်ကြိုက်ဆော့ကစားနိုင်ပါသည်။"
+      },
+      {
+        section: "note",
+        content: "Nintendo ကနေ တရားဝင် သတ်မှတ်ထားတဲ့ စနစ်အတိုင်း ငှားရမ်းပေးတာဖြစ်လို့ Ban ခံရမှာ စိတ်ပူစရာမလိုဘဲ ယုံကြည်စိတ်ချစွာ ငှားရမ်းနိုင်ပါတယ်။"
       }
     ];
 
@@ -332,7 +340,6 @@
           const firstLoad = !hasLoadedOnce;
           hasLoadedOnce = true;
 
-          // Only re-render DOM if this is the first load or sheet data actually changed
           if (firstLoad || serialized !== lastCachedString) {
             lastCachedString = serialized;
             state = nextState;
@@ -407,7 +414,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // TAB 2: How Virtual Game Cards Work (Filters out any OL rows if still in Sheet)
+    // TAB 2: How Primary (P) & Non-primary (NP) Work
     function renderGameTypes() {
       const rows = (state.gameTypes && state.gameTypes.length) ? state.gameTypes : DEFAULT_GAME_TYPES;
 
@@ -416,25 +423,31 @@
         document.getElementById('gameTypesHeading').textContent = headerRow.title;
       }
 
-      const cards = rows.filter(r => r.section === 'card' && String(r.code || '').toUpperCase() !== 'OL');
+      const cards = rows.filter(r => r.section === 'card');
       const gridEl = document.getElementById('gameTypesCards');
       gridEl.className = cards.length > 1
         ? "grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"
         : "grid grid-cols-1 gap-4 sm:gap-5";
 
-      gridEl.innerHTML = cards.map(c => `
-        <div class="bg-white text-slate-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-slate-200 space-y-2.5">
-          <div class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">
-            ${escapeHtml(c.code)}
+      gridEl.innerHTML = cards.map(c => {
+        const rawCode = String(c.code || '').trim().toUpperCase();
+        const isNP = rawCode === 'NP' || rawCode === 'OL';
+        const displayCode = isNP ? 'NP' : (rawCode === 'VGC' ? 'P' : c.code);
+        const codeColor = isNP ? 'text-sky-600' : 'text-rose-600';
+        return `
+          <div class="bg-white text-slate-900 rounded-2xl p-5 sm:p-6 shadow-xl border border-slate-200 space-y-2.5">
+            <div class="text-2xl sm:text-3xl font-extrabold ${codeColor} tracking-tight">
+              ${escapeHtml(displayCode)}
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+              ${escapeHtml(c.title)}
+            </h3>
+            <div class="text-xs sm:text-sm text-slate-700 mm-text whitespace-pre-line pt-1">
+              ${linkifyText(c.content)}
+            </div>
           </div>
-          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
-            ${escapeHtml(c.title)}
-          </h3>
-          <div class="text-xs sm:text-sm text-slate-700 mm-text whitespace-pre-line pt-1">
-            ${linkifyText(c.content)}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       const notes = rows.filter(r => r.section === 'note');
       document.getElementById('gameTypesNotes').innerHTML = notes.map(n => `
@@ -445,18 +458,18 @@
       `).join('');
     }
 
-    // TAB 3: Virtual Game Card Installation Guide Only
-    let activeGuideSubTab = 'install'; // 'install' | 'delete' | 'app'
+    // TAB 3: Primary (P), Non-primary (NP), Delete & Phone App Guides
+    let activeGuideSubTab = 'install'; // 'install' | 'np' | 'delete' | 'app'
 
     function switchGuideSubTab(subTab) {
       activeGuideSubTab = subTab;
-      ['install', 'delete', 'app'].forEach(t => {
+      ['install', 'np', 'delete', 'app'].forEach(t => {
         const btn = document.getElementById(`guideSubTab-${t}`);
         if (!btn) return;
         if (t === subTab) {
-          btn.className = "py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow";
+          btn.className = "py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow";
         } else {
-          btn.className = "py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200";
+          btn.className = "py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200";
         }
       });
       renderGuideSteps();
@@ -480,6 +493,7 @@
     function renderGuideSteps() {
       const container = document.getElementById('guideStepsContainer');
       const isDeleteTab = activeGuideSubTab === 'delete';
+      const isNpTab = activeGuideSubTab === 'np';
       const isAppTab = activeGuideSubTab === 'app';
 
       let steps = (state.guides || []).filter(item => {
@@ -487,10 +501,13 @@
         if (isAppTab) {
           return t === 'APP' || t === 'PWA' || t === 'MOBILE';
         }
+        if (isNpTab) {
+          return t === 'NP' || t === 'NON-PRIMARY' || t === 'NONPRIMARY' || t === 'OL' || t === 'ONLINE' || t === 'ONLINE LICENSE';
+        }
         if (isDeleteTab) {
           return t === 'DELETE' || t === 'UNLINK' || t === 'EJECT' || t === 'REMOVE';
         }
-        return !t || t === 'VGC' || t === 'VIRTUAL GAME CARD' || t === 'INSTALL';
+        return !t || t === 'P' || t === 'PRIMARY' || t === 'VGC' || t === 'VIRTUAL GAME CARD' || t === 'INSTALL';
       });
 
       if (isAppTab && !steps.length) {
@@ -498,13 +515,15 @@
       }
 
       if (!steps.length) {
+        const emptyType = isDeleteTab ? 'DELETE' : (isNpTab ? 'NP' : 'P');
+        const emptyTitle = isDeleteTab
+          ? 'ပြန်ဖြုတ်နည်း အဆင့်များ မထည့်ရသေးပါ'
+          : (isNpTab ? 'Non-primary (NP) ချိတ်ဆက်နည်း အဆင့်များ မထည့်ရသေးပါ' : 'Primary (P) ချိတ်ဆက်နည်း အဆင့်များ မထည့်ရသေးပါ');
         container.innerHTML = `
           <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 text-center space-y-1.5">
-            <p class="text-sm font-bold text-slate-300">
-              ${isDeleteTab ? 'ပြန်ဖြုတ်နည်း အဆင့်များ မထည့်ရသေးပါ' : 'ချိတ်ဆက်နည်း အဆင့်များ မထည့်ရသေးပါ'}
-            </p>
+            <p class="text-sm font-bold text-slate-300">${emptyTitle}</p>
             <p class="text-xs text-slate-500">
-              Google Sheet ၏ 'Guides' tab တွင် type ကို '${isDeleteTab ? 'DELETE' : 'VGC'}' ဟုသတ်မှတ်ပြီး ထည့်သွင်းနိုင်ပါသည်
+              Google Sheet ၏ 'Guides' tab တွင် type ကို '${emptyType}' ဟုသတ်မှတ်ပြီး ထည့်သွင်းနိုင်ပါသည်
             </p>
           </div>
         `;
@@ -518,7 +537,9 @@
         const safeImgSrc = s.image ? encodeURI(s.image) : '';
         const badgeColor = isDeleteTab
           ? 'bg-rose-500 text-white'
-          : (isAppTab ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500 text-slate-950');
+          : (isNpTab
+              ? 'bg-sky-500 text-slate-950'
+              : (isAppTab ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500 text-slate-950'));
 
         return `
           <article class="bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-lg">
@@ -548,15 +569,28 @@
       }).join('');
     }
 
-    // Single Virtual Game Card Availability Badge
-    function isVgcAvailable(status) {
+    // Availability Helpers (Supports Primary availability + optional Non-primary olAvailability / olPrice fields)
+    function isStatusAvailable(status) {
       return /^(1|true|yes|ငှားနိုင်သည်)$/i.test(String(status || '').trim());
     }
 
-    function getAvailabilityBadge(status) {
-      if (status === undefined || status === '') return '';
-      const free = isVgcAvailable(status);
-      const label = free ? 'ငှားနိုင်သည်' : (String(status) === '0' ? 'ငှားထားသည်' : String(status));
+    function getGameNpStatus(g) {
+      return g.npAvailability ?? g.olAvailability ?? g.onlineAvailability ?? g.npStatus ?? g.olStatus ?? '';
+    }
+
+    function getGameNpPrice(g) {
+      return g.npPrice || g.olPrice || '';
+    }
+
+    function isAnyOptionAvailable(g) {
+      return isStatusAvailable(g.availability) || isStatusAvailable(getGameNpStatus(g));
+    }
+
+    function getAvailabilityBadge(status, prefix = '') {
+      if (status === undefined || status === null || String(status).trim() === '') return '';
+      const free = isStatusAvailable(status);
+      const baseLabel = free ? 'ငှားနိုင်သည်' : (String(status).trim() === '0' ? 'ငှားထားသည်' : String(status));
+      const label = prefix ? `${prefix}: ${baseLabel}` : baseLabel;
       const style = free
         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
         : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
@@ -569,7 +603,6 @@
       const desktopCount = document.getElementById('desktopGameCount');
       if (desktopCount) desktopCount.textContent = hasLoadedOnce ? `${list.length} Games` : '';
 
-      // Show instant skeleton cards on first-ever visit while Google Sheet fetches
       if (!hasLoadedOnce && !list.length) {
         grid.innerHTML = Array(8).fill(`
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden animate-pulse">
@@ -586,6 +619,26 @@
       grid.innerHTML = list.map((g, idx) => {
         const realIdx = state.games.indexOf(g);
         const eagerAttrs = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+        const npStatus = getGameNpStatus(g);
+        const npPrice = getGameNpPrice(g);
+        const hasNp = String(npStatus).trim() !== '' || Boolean(npPrice);
+
+        const badgesHtml = hasNp
+          ? `<div class="flex flex-wrap gap-1 mt-1.5">
+              ${getAvailabilityBadge(g.availability, 'P')}
+              ${npStatus !== '' ? getAvailabilityBadge(npStatus, 'NP') : '<span class="inline-block text-[10px] font-bold border px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border-sky-500/40">NP ရနိုင်</span>'}
+            </div>`
+          : `<div class="flex items-center justify-between gap-1.5 mt-2">
+              <p class="text-xs font-bold text-emerald-400 truncate">${escapeHtml(g.price || '—')}</p>
+              ${getAvailabilityBadge(g.availability)}
+            </div>`;
+
+        const priceLineHtml = hasNp
+          ? `<p class="text-[11px] font-bold text-emerald-400 truncate mt-1.5">
+              P: ${escapeHtml(g.price || '—')}${npPrice ? ` · <span class="text-sky-300">NP: ${escapeHtml(npPrice)}</span>` : ''}
+            </p>`
+          : '';
+
         return `
           <div onclick="openGameModal(${realIdx})"
             class="group bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 rounded-2xl overflow-hidden shadow-lg cursor-pointer transition active:scale-[0.98] flex flex-col">
@@ -599,9 +652,9 @@
             </div>
             <div class="p-3 flex-1 flex flex-col justify-between">
               <h2 class="font-bold text-xs sm:text-sm text-slate-100 line-clamp-2 leading-snug">${escapeHtml(g.title)}</h2>
-              <div class="flex items-center justify-between gap-1.5 mt-2">
-                <p class="text-xs font-bold text-emerald-400 truncate">${escapeHtml(g.price || '—')}</p>
-                ${getAvailabilityBadge(g.availability)}
+              <div>
+                ${priceLineHtml}
+                ${badgesHtml}
               </div>
             </div>
           </div>
@@ -621,6 +674,21 @@
       toast.style.opacity = '1';
       clearTimeout(toast._timer);
       toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 3500);
+    }
+
+    async function copyAndOpenMessenger(g, licenseCode) {
+      const isNp = licenseCode === 'NP';
+      const label = isNp ? 'Non-primary (NP)' : 'Primary (P)';
+      const priceVal = isNp ? (getGameNpPrice(g) || g.price) : g.price;
+      const priceText = priceVal ? ` (${priceVal})` : '';
+      const msg = `မင်္ဂလာပါ၊ ${g.title}${priceText} - ${label} ငှားချင်လို့ပါ။`;
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast(`${label} အတွက် Copy ကူးပြီးပါပြီ — Messenger တွင် Paste နှိပ်ပြီး ပို့နိုင်ပါသည်။`);
+      } catch (err) {
+        // Clipboard blocked in some in-app browsers; continue opening Messenger
+      }
+      window.open(MESSENGER_URL, '_blank', 'noopener,noreferrer');
     }
 
     function openGameModal(idx) {
@@ -655,6 +723,12 @@
             </div>
           `;
 
+      const npStatus = getGameNpStatus(g);
+      const npPrice = getGameNpPrice(g);
+      const hasNp = String(npStatus).trim() !== '' || Boolean(npPrice);
+      const primaryAvailable = isStatusAvailable(g.availability);
+      const npAvailable = isStatusAvailable(npStatus);
+
       document.getElementById('gameDrawerBody').innerHTML = `
         <div class="flex gap-4 items-start">
           <img src="${g.cover}" alt="${escapeHtml(g.title)}" class="w-24 sm:w-28 game-case object-cover rounded-xl border border-slate-700 shadow-md shrink-0" />
@@ -663,10 +737,14 @@
               ${g.platform ? `<span class="text-[11px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30 px-2 py-0.5 rounded-md">${escapeHtml(g.platform)}</span>` : ''}
               ${g.releaseYear ? `<span class="text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-md">${escapeHtml(g.releaseYear)}</span>` : ''}
               ${g.score ? `<span class="text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-md">★ ${escapeHtml(g.score)}</span>` : ''}
-              ${getAvailabilityBadge(g.availability)}
+              ${hasNp ? getAvailabilityBadge(g.availability, 'P') : getAvailabilityBadge(g.availability)}
+              ${npStatus !== '' ? getAvailabilityBadge(npStatus, 'NP') : ''}
             </div>
             <h2 class="text-base sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(g.title)}</h2>
-            <p class="text-sm font-bold text-emerald-400">${escapeHtml(g.price || '')}</p>
+            <div class="space-y-0.5">
+              ${g.price ? `<p class="text-sm font-bold text-emerald-400">${hasNp ? 'Primary (P): ' : ''}${escapeHtml(g.price)}</p>` : ''}
+              ${npPrice ? `<p class="text-sm font-bold text-sky-400">Non-primary (NP): ${escapeHtml(npPrice)}</p>` : ''}
+            </div>
           </div>
         </div>
 
@@ -688,31 +766,47 @@
         ${postsHtml}
       `;
 
-      // Configure Messenger Rent / Inquire button based on availability
-      const rentBtn = document.getElementById('drawerRentBtn');
-      const available = isVgcAvailable(g.availability);
+      // Configure Messenger Rent / Inquire buttons for Primary (P) & Non-primary (NP)
+      const actionsWrap = document.getElementById('drawerRentActions');
+      const buttons = [];
 
-      if (available) {
-        rentBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-[#0084FF] hover:bg-[#0073e6] text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99] shadow-lg shadow-blue-500/20';
-        rentBtn.innerHTML = '📩 <span>ငှားရန် Messenger မှ ဆက်သွယ်မည်</span>';
-        rentBtn.onclick = async () => {
-          const priceText = g.price ? ` (${g.price})` : '';
-          const msg = `မင်္ဂလာပါ၊ ${g.title}${priceText} (VGC) ငှားချင်လို့ပါ။`;
-          try {
-            await navigator.clipboard.writeText(msg);
-            showToast('ဂိမ်းအမည် Copy ကူးပြီးပါပြီ — Messenger တွင် Paste နှိပ်ပြီး ပို့နိုင်ပါသည်။');
-          } catch (err) {
-            // Clipboard blocked in some in-app browsers; continue opening Messenger
-          }
-          window.open(MESSENGER_URL, '_blank', 'noopener,noreferrer');
-        };
-      } else {
-        rentBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]';
-        rentBtn.innerHTML = '💬 <span>Messenger မှ စုံစမ်းမည်</span>';
-        rentBtn.onclick = () => {
-          window.open(MESSENGER_URL, '_blank', 'noopener,noreferrer');
-        };
+      if (primaryAvailable) {
+        buttons.push(`
+          <button id="rentPrimaryBtn" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#0084FF] hover:bg-[#0073e6] text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99] shadow-lg shadow-blue-500/20">
+            📩 <span>Primary (P) ငှားရန် Messenger မှ ဆက်သွယ်မည်</span>
+          </button>
+        `);
       }
+
+      if (npAvailable || (hasNp && npStatus === '')) {
+        buttons.push(`
+          <button id="rentNpBtn" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99] shadow-lg shadow-sky-500/20">
+            🌐 <span>Non-primary (NP) ငှားရန် ဆက်သွယ်မည်</span>
+          </button>
+        `);
+      }
+
+      if (!buttons.length) {
+        buttons.push(`
+          <button id="inquireBtn" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            💬 <span>Primary (P) / Non-primary (NP) စုံစမ်းမည်</span>
+          </button>
+        `);
+      }
+
+      actionsWrap.innerHTML = buttons.join('');
+
+      const pBtn = document.getElementById('rentPrimaryBtn');
+      if (pBtn) pBtn.onclick = () => copyAndOpenMessenger(g, 'P');
+
+      const npBtn = document.getElementById('rentNpBtn');
+      if (npBtn) npBtn.onclick = () => copyAndOpenMessenger(g, 'NP');
+
+      const inqBtn = document.getElementById('inquireBtn');
+      if (inqBtn) inqBtn.onclick = () => window.open(MESSENGER_URL, '_blank', 'noopener,noreferrer');
 
       document.getElementById('askAboutGameBtn').onclick = () => {
         hideGameModal();
@@ -864,7 +958,7 @@
       const filtered = state.games.filter(g => {
         const matchesSearch = g.title.toLowerCase().includes(q) ||
           (g.genre && g.genre.toLowerCase().includes(q));
-        const matchesAvail = !showAvailableOnly || isVgcAvailable(g.availability);
+        const matchesAvail = !showAvailableOnly || isAnyOptionAvailable(g);
         return matchesSearch && matchesAvail;
       });
 
