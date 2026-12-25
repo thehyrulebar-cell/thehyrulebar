@@ -20,6 +20,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
+  <!-- Start API fetch immediately in parallel with CSS/font loading (big speedup on new devices) -->
+  <script>
+    window.__HYRULE_API_URL__ = "https://script.google.com/macros/s/AKfycbzJr96keSYR_fwPiOoVcGgl_aGfw9Uy9oJhY2Qd78y0h1iY-zck0ef0VMuYCVJMGFoSuA/exec";
+    window.__hyruleInitialFetch = fetch(window.__HYRULE_API_URL__, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  </script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
   
@@ -51,14 +59,14 @@
           <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-extrabold shadow-md shadow-amber-500/20 shrink-0">
             ⚔️
           </div>
-          <div class="min-w-0">
-            <h1 class="text-lg font-extrabold tracking-tight text-amber-400 leading-none truncate">The Hyrule Bar</h1>
-            <p class="text-[11px] text-slate-400 mt-0.5 truncate">Nintendo Switch 2 Game Reviews &amp; Digital Accounts</p>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight text-amber-400 leading-tight">The Hyrule Bar</h1>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Nintendo Switch 2 Game Reviews &amp; Digital Accounts</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <span id="gameCount" class="sm:hidden text-xs bg-slate-800 text-amber-300 px-2.5 py-1 rounded-full font-semibold">
+          <span id="gameCount" class="sm:hidden text-xs bg-slate-800 text-amber-300 px-2.5 py-1 rounded-full font-semibold whitespace-nowrap">
             Loading...
           </span>
           <button id="refreshBtn" onclick="manualRefresh()" title="Refresh Games" aria-label="Refresh"
@@ -67,13 +75,6 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </button>
-          <a href="https://www.facebook.com/thehyrulebar" target="_blank" rel="noopener noreferrer"
-            class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#1877F2]/15 hover:bg-[#1877F2]/25 border border-[#1877F2]/35 text-[#60a5fa] text-xs font-semibold transition active:scale-95">
-            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
-            </svg>
-            <span>Page</span>
-          </a>
         </div>
       </div>
 
@@ -82,13 +83,6 @@
           <input id="searchInput" type="search" placeholder="Search games..."
             class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
         </div>
-        <a href="https://www.facebook.com/thehyrulebar" target="_blank" rel="noopener noreferrer"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1877F2]/15 hover:bg-[#1877F2]/25 border border-[#1877F2]/35 text-[#60a5fa] text-xs font-semibold transition active:scale-95 shrink-0">
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
-          </svg>
-          <span>FB Page</span>
-        </a>
       </div>
     </div>
 
@@ -256,7 +250,7 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzJr96keSYR_fwPiOoVcGgl_aGfw9Uy9oJhY2Qd78y0h1iY-zck0ef0VMuYCVJMGFoSuA/exec";
+    const API_URL = window.__HYRULE_API_URL__;
     const MESSENGER_URL = 'https://m.me/thehyrulebar';
 
     const DEFAULT_GAME_TYPES = [
@@ -301,8 +295,19 @@
       if (icon) icon.classList.add('animate-spin');
 
       try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
-        const fresh = await res.json();
+        let fresh;
+        if (!isManual && window.__hyruleInitialFetch) {
+          const initialPromise = window.__hyruleInitialFetch;
+          window.__hyruleInitialFetch = null;
+          fresh = await initialPromise;
+          if (!fresh) {
+            const res = await fetch(API_URL, { cache: 'no-store' });
+            fresh = await res.json();
+          }
+        } else {
+          const res = await fetch(API_URL, { cache: 'no-store' });
+          fresh = await res.json();
+        }
         if (fresh && Array.isArray(fresh.games)) {
           const nextState = {
             ...state,
