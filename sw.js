@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hyrule-bar-shell-v1';
+const CACHE_NAME = 'hyrule-bar-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -24,8 +24,19 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Always bypass SW cache for Google Apps Script API calls
-  if (event.request.url.includes('script.google.com')) {
+  const url = event.request.url;
+
+  // Ignore non-http(s) requests (e.g., chrome-extension://)
+  if (!url.startsWith('http')) {
+    return;
+  }
+
+  // Always bypass SW cache for Google Apps Script API and GoatCounter analytics
+  if (
+    url.includes('script.google.com') ||
+    url.includes('goatcounter.com') ||
+    url.includes('gc.zgo.at')
+  ) {
     return;
   }
 
