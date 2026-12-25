@@ -247,11 +247,17 @@
     class="fixed inset-0 z-30 bg-black/80 backdrop-blur-sm hidden flex items-end sm:items-center justify-center">
     <div id="gameDrawer" onclick="event.stopPropagation()"
       class="relative bg-slate-900 border-t sm:border border-slate-700/80 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden transition-transform duration-200 drawer-enter shadow-2xl">
-      <!-- Floating Close Button -->
-      <button onclick="hideGameModal()" type="button" aria-label="Close"
-        class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-slate-950/70 hover:bg-slate-900 text-slate-200 hover:text-white border border-white/15 backdrop-blur-sm flex items-center justify-center text-sm font-bold transition active:scale-95">
-        ✕
-      </button>
+      <!-- Floating Action Buttons (Share + Close) -->
+      <div class="absolute top-3 right-3 z-20 flex items-center gap-2">
+        <button id="shareGameBtn" type="button" aria-label="Copy share link" title="Copy link to this game"
+          class="w-8 h-8 rounded-full bg-slate-950/70 hover:bg-slate-900 text-slate-200 hover:text-amber-300 border border-white/15 backdrop-blur-sm flex items-center justify-center text-sm transition active:scale-95">
+          🔗
+        </button>
+        <button onclick="hideGameModal()" type="button" aria-label="Close"
+          class="w-8 h-8 rounded-full bg-slate-950/70 hover:bg-slate-900 text-slate-200 hover:text-white border border-white/15 backdrop-blur-sm flex items-center justify-center text-sm font-bold transition active:scale-95">
+          ✕
+        </button>
+      </div>
       <div id="gameDrawerBody" class="overflow-y-auto pb-6 flex-1"></div>
       <div class="p-4 border-t border-slate-800 bg-slate-950/90 backdrop-blur-sm shrink-0">
         <div id="drawerRentActions" class="flex flex-col gap-2"></div>
@@ -262,6 +268,50 @@
   <script>
     const API_URL = window.__HYRULE_API_URL__;
     const MESSENGER_URL = 'https://m.me/thehyrulebar';
+    const COVER_FALLBACK = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">' +
+      '<rect width="200" height="300" fill="#1e293b"/>' +
+      '<text x="100" y="142" font-family="sans-serif" font-size="36" text-anchor="middle" fill="#475569">🎮</text>' +
+      '<text x="100" y="176" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#64748b">NO COVER</text>' +
+      '</svg>'
+    );
+
+    let currentOpenSlug = '';
+    let hasCheckedInitialHash = false;
+
+    function getGameSlug(g) {
+      if (g && g.slug && String(g.slug).trim()) {
+        return String(g.slug).trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+      }
+      return String(g?.title || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function getGameShareUrl(g) {
+      const slug = getGameSlug(g);
+      const base = window.location.href.split('#')[0];
+      return slug ? `${base}#${slug}` : base;
+    }
+
+    function openGameFromHash() {
+      const rawHash = window.location.hash.replace(/^#/, '').trim().toLowerCase();
+      if (!rawHash) {
+        if (currentOpenSlug) {
+          hideGameModal(true);
+        }
+        return;
+      }
+      if (!state.games.length) return;
+      const idx = state.games.findIndex(g => getGameSlug(g) === rawHash);
+      if (idx !== -1) {
+        if (currentOpenSlug !== rawHash) {
+          openGameModal(idx, true);
+        }
+      }
+    }
 
     const DEFAULT_GAME_TYPES = [
       {
@@ -376,6 +426,10 @@
       applyFilters();
       renderGameTypes();
       renderGuideSteps();
+      if (!hasCheckedInitialHash && state.games.length) {
+        hasCheckedInitialHash = true;
+        openGameFromHash();
+      }
     }
 
     function switchMainTab(tabName) {
@@ -677,7 +731,8 @@
         <div onclick="openGameModal(${realIdx})"
           class="group bg-slate-900/90 border ${borderCls} rounded-2xl overflow-hidden shadow-lg cursor-pointer transition active:scale-[0.98] flex flex-col">
           <div class="relative game-case w-full bg-slate-800 overflow-hidden shrink-0">
-            <img src="${safeCover}" alt="${escapeHtml(g.title)}" ${eagerAttrs} decoding="async"
+            <img src="${safeCover || COVER_FALLBACK}" alt="${escapeHtml(g.title)}" ${eagerAttrs} decoding="async"
+              onerror="if(this.src!==COVER_FALLBACK)this.src=COVER_FALLBACK;"
               class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             ${(featuredBadge || g.score) ? `
               <div class="absolute top-2 left-2 flex flex-col items-start gap-1">
@@ -768,6 +823,21 @@
         return;
       }
 
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-slate-900/70 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+            <div class="text-3xl">🔍</div>
+            <p class="text-sm font-bold text-slate-200">No games found</p>
+            <p class="text-xs text-slate-400">ရှာဖွေထားသော စာလုံး သို့မဟုတ် filter နဲ့ ကိုက်ညီတဲ့ ဂိမ်းမရှိပါ။</p>
+            <button type="button" onclick="clearAllFilters()"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition active:scale-95">
+              ✕ Clear filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
       grid.innerHTML = list.map((g, idx) => renderGameCard(g, { eager: idx < 6 })).join('');
     }
 
@@ -786,21 +856,29 @@
     }
 
     async function copyAndOpenMessenger(g, licenseCode) {
-      const isNp = licenseCode === 'NP';
-      const label = isNp ? 'Non-primary (NP)' : 'Primary (P)';
-      const priceVal = isNp ? (getGameNpPrice(g) || g.price) : g.price;
-      const priceText = priceVal ? ` (${priceVal})` : '';
-      const msg = `မင်္ဂလာပါ၊ ${g.title}${priceText} - ${label} ငှားချင်လို့ပါ။`;
+      let msg = '';
+      let toastMsg = '';
+      if (licenseCode === 'INQ') {
+        msg = `မင်္ဂလာပါ၊ ${g.title} ဘယ်တော့ပြန်ငှားလို့ရမလဲ?`;
+        toastMsg = `ဂိမ်းနာမည် Copy ကူးပြီးပါပြီ — Messenger တွင် Paste နှိပ်ပြီး မေးနိုင်ပါသည်။`;
+      } else {
+        const isNp = licenseCode === 'NP';
+        const label = isNp ? 'Non-primary (NP)' : 'Primary (P)';
+        const priceVal = isNp ? (getGameNpPrice(g) || g.price) : g.price;
+        const priceText = priceVal ? ` (${priceVal})` : '';
+        msg = `မင်္ဂလာပါ၊ ${g.title}${priceText} - ${label} ငှားချင်လို့ပါ။`;
+        toastMsg = `${label} အတွက် Copy ကူးပြီးပါပြီ — Messenger တွင် Paste နှိပ်ပြီး ပို့နိုင်ပါသည်။`;
+      }
       try {
         await navigator.clipboard.writeText(msg);
-        showToast(`${label} အတွက် Copy ကူးပြီးပါပြီ — Messenger တွင် Paste နှိပ်ပြီး ပို့နိုင်ပါသည်။`);
+        showToast(toastMsg);
       } catch (err) {
         // Clipboard blocked in some in-app browsers; continue opening Messenger
       }
       window.open(MESSENGER_URL, '_blank', 'noopener,noreferrer');
     }
 
-    function openGameModal(idx) {
+    function openGameModal(idx, fromHash = false) {
       const g = state.games[idx];
       if (!g) return;
 
@@ -888,12 +966,13 @@
         <!-- Blurred Backdrop Banner + Floating Cover -->
         <div class="relative">
           <div class="relative h-36 sm:h-40 w-full overflow-hidden bg-slate-950">
-            ${safeCover ? `<img src="${safeCover}" alt="" aria-hidden="true" class="w-full h-full object-cover scale-125 blur-xl opacity-55" />` : ''}
+            ${safeCover ? `<img src="${safeCover}" alt="" aria-hidden="true" onerror="this.style.display='none'" class="w-full h-full object-cover scale-125 blur-xl opacity-55" />` : ''}
             <div class="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-900/45 to-slate-900"></div>
             <div class="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-1.5 rounded-full bg-white/30 sm:hidden"></div>
           </div>
           <div class="-mt-24 sm:-mt-28 px-5 flex flex-col items-center text-center relative z-10">
-            <img src="${safeCover}" alt="${escapeHtml(g.title)}"
+            <img src="${safeCover || COVER_FALLBACK}" alt="${escapeHtml(g.title)}"
+              onerror="if(this.src!==COVER_FALLBACK)this.src=COVER_FALLBACK;"
               class="w-36 sm:w-40 game-case object-cover rounded-2xl border-2 border-white/15 shadow-2xl shadow-black/70 bg-slate-800" />
             <h2 class="mt-3.5 text-lg sm:text-xl font-extrabold text-white leading-snug">${escapeHtml(g.title)}</h2>
             <div class="flex flex-wrap items-center justify-center gap-1.5 mt-2">
@@ -977,7 +1056,26 @@
       if (npBtn) npBtn.onclick = () => copyAndOpenMessenger(g, 'NP');
 
       const inqBtn = document.getElementById('inquireBtn');
-      if (inqBtn) inqBtn.onclick = () => window.open(MESSENGER_URL, '_blank', 'noopener,noreferrer');
+      if (inqBtn) inqBtn.onclick = () => copyAndOpenMessenger(g, 'INQ');
+
+      const shareBtn = document.getElementById('shareGameBtn');
+      if (shareBtn) {
+        shareBtn.onclick = async () => {
+          const shareUrl = getGameShareUrl(g);
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            showToast('🔗 Link copy ကူးပြီးပါပြီ!');
+          } catch (err) {
+            showToast(shareUrl);
+          }
+        };
+      }
+
+      const slug = getGameSlug(g);
+      currentOpenSlug = slug;
+      if (!fromHash && slug && window.location.hash !== `#${slug}`) {
+        history.pushState({ gameSlug: slug }, '', `#${slug}`);
+      }
 
       const modal = document.getElementById('gameModal');
       const drawer = document.getElementById('gameDrawer');
@@ -985,11 +1083,16 @@
       requestAnimationFrame(() => drawer.classList.remove('drawer-enter'));
     }
 
-    function hideGameModal() {
+    function hideGameModal(fromPopState = false) {
       const modal = document.getElementById('gameModal');
       const drawer = document.getElementById('gameDrawer');
+      const hadSlug = Boolean(currentOpenSlug);
+      currentOpenSlug = '';
       drawer.classList.add('drawer-enter');
       setTimeout(() => modal.classList.add('hidden'), 180);
+      if (!fromPopState && hadSlug && window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
     }
 
     function closeGameModal(e) {
@@ -1046,6 +1149,19 @@
       applyFilters();
     }
 
+    function clearAllFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = 'default';
+      if (showAvailableOnly) {
+        showAvailableOnly = false;
+        const btn = document.getElementById('availFilterBtn');
+        const dot = document.getElementById('availDot');
+        btn.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900 text-slate-300 border-slate-700 hover:border-emerald-500/50 shrink-0";
+        dot.className = "w-2 h-2 rounded-full bg-slate-500";
+      }
+      setPlatformFilter('all');
+    }
+
     function applyFilters() {
       const q = document.getElementById('searchInput').value.toLowerCase();
       const sortBy = document.getElementById('sortSelect').value;
@@ -1090,6 +1206,14 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         fetchFreshData(false);
+      }
+    });
+
+    window.addEventListener('hashchange', openGameFromHash);
+    window.addEventListener('popstate', openGameFromHash);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('gameModal').classList.contains('hidden')) {
+        hideGameModal();
       }
     });
 
