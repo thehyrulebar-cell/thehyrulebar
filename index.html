@@ -679,23 +679,26 @@
           <div class="relative game-case w-full bg-slate-800 overflow-hidden shrink-0">
             <img src="${safeCover}" alt="${escapeHtml(g.title)}" ${eagerAttrs} decoding="async"
               class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-            <div class="absolute top-2 left-2 flex flex-col items-start gap-1">
-              ${featuredBadge ? `
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border shadow ${featuredBadge.cls}">
-                  ${escapeHtml(featuredBadge.label)}
-                </span>` : ''}
-              ${platInfo ? `
-                <span class="bg-slate-950/85 backdrop-blur-sm border text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow ${platInfo.badgeClass}">
-                  ${escapeHtml(platInfo.short)}
-                </span>` : ''}
-            </div>
-            ${g.score ? `
-              <span class="absolute top-2 right-2 bg-slate-950/85 backdrop-blur-sm text-amber-400 border border-amber-500/30 text-[11px] font-bold px-2 py-0.5 rounded-lg shadow">
-                ★ ${escapeHtml(g.score)}
-              </span>` : ''}
+            ${(featuredBadge || g.score) ? `
+              <div class="absolute top-2 left-2 flex flex-col items-start gap-1">
+                ${featuredBadge ? `
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border shadow ${featuredBadge.cls}">
+                    ${escapeHtml(featuredBadge.label)}
+                  </span>` : ''}
+                ${g.score ? `
+                  <span class="bg-slate-950/85 backdrop-blur-sm text-amber-400 border border-amber-500/30 text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow">
+                    ★ ${escapeHtml(g.score)}
+                  </span>` : ''}
+              </div>` : ''}
           </div>
           <div class="p-3 flex-1 flex flex-col justify-between">
-            <h2 class="font-bold text-xs sm:text-sm text-slate-100 line-clamp-2 leading-snug">${escapeHtml(g.title)}</h2>
+            <div class="space-y-1.5">
+              ${platInfo ? `
+                <span class="inline-block border text-[10px] font-bold px-1.5 py-0.5 rounded-md leading-none ${platInfo.badgeClass}">
+                  ${escapeHtml(platInfo.short)}
+                </span>` : ''}
+              <h2 class="font-bold text-xs sm:text-sm text-slate-100 line-clamp-2 leading-snug">${escapeHtml(g.title)}</h2>
+            </div>
             <div>
               ${priceLineHtml}
               ${badgesHtml}
