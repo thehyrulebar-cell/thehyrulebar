@@ -12,7 +12,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hyrule Bar" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Open Graph tags for Facebook & Messenger link previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The Hyrule Bar — Nintendo Switch 2 Games & Reviews" />
+  <meta property="og:description" content="Browse Nintendo Switch 1 & 2 game reviews, Primary (P) & Non-primary (NP) prices, availability, and setup guides." />
+  <meta property="og:url" content="https://thehyrulebar-cell.github.io/the-hyrule-bar/" />
+  <meta property="og:image" content="https://thehyrulebar-cell.github.io/the-hyrule-bar/icon-512.png" />
 
   <!-- Preconnect to external hosts for faster initial load -->
   <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -158,6 +166,7 @@
     </div>
 
     <div id="shelfGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+    <p id="lastUpdatedText" class="text-center text-[11px] text-slate-500 mt-6"></p>
   </main>
 
   <!-- TAB 2: How Primary (P) & Non-primary (NP) Work (Controlled by 'GameTypes' tab in Sheet) -->
@@ -216,6 +225,18 @@
       <button id="guideSubTab-app" type="button" onclick="switchGuideSubTab('app')"
         class="py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
         <span>📱</span><span>App သွင်းနည်း</span>
+      </button>
+    </div>
+
+    <!-- One-tap Install App Banner (shown on supported Android Chrome inside 'App သွင်းနည်း' tab) -->
+    <div id="pwaInstallBanner" class="hidden p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <p class="text-sm font-bold text-emerald-300">📱 App အဖြစ် တိုက်ရိုက်သွင်းမည်</p>
+        <p class="text-xs text-slate-300 mt-0.5 mm-text">Menu ရှာစရာမလိုဘဲ အောက်ကခလုတ်ကို နှိပ်ပြီး ချက်ချင်း Install လုပ်နိုင်ပါသည်။</p>
+      </div>
+      <button id="pwaInstallBtn" type="button"
+        class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold whitespace-nowrap transition active:scale-95 shadow-lg shadow-emerald-500/20">
+        ⬇️ Install App
       </button>
     </div>
 
@@ -344,6 +365,31 @@
     let isFetching = false;
     let hasLoadedOnce = false;
     let lastCachedString = '';
+    let lastUpdatedAt = Number(localStorage.getItem('hyrule_last_updated') || 0);
+    let deferredInstallPrompt = null;
+
+    function updateLastUpdatedLabel() {
+      const el = document.getElementById('lastUpdatedText');
+      if (!el) return;
+      if (!lastUpdatedAt) {
+        el.textContent = '';
+        return;
+      }
+      const d = new Date(lastUpdatedAt);
+      const timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      const dateStr = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      el.textContent = `Last updated: ${dateStr}, ${timeStr}`;
+    }
+
+    function updateInstallBannerVisibility() {
+      const banner = document.getElementById('pwaInstallBanner');
+      if (!banner) return;
+      if (activeGuideSubTab === 'app' && deferredInstallPrompt) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
 
     async function fetchFreshData(isManual = false) {
       if (isFetching || !API_URL || API_URL.includes("PASTE_YOUR")) return;
@@ -377,6 +423,10 @@
           const serialized = JSON.stringify(nextState);
           const firstLoad = !hasLoadedOnce;
           hasLoadedOnce = true;
+
+          lastUpdatedAt = Date.now();
+          localStorage.setItem('hyrule_last_updated', String(lastUpdatedAt));
+          updateLastUpdatedLabel();
 
           if (firstLoad || serialized !== lastCachedString) {
             lastCachedString = serialized;
@@ -426,6 +476,7 @@
       applyFilters();
       renderGameTypes();
       renderGuideSteps();
+      updateLastUpdatedLabel();
       if (!hasCheckedInitialHash && state.games.length) {
         hasCheckedInitialHash = true;
         openGameFromHash();
@@ -513,6 +564,7 @@
         }
       });
       renderGuideSteps();
+      updateInstallBannerVisibility();
     }
 
     const DEFAULT_APP_GUIDES = [
@@ -1216,6 +1268,73 @@
         hideGameModal();
       }
     });
+
+    // One-tap PWA install prompt (Android Chrome)
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallBannerVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallBannerVisibility();
+      showToast('✅ The Hyrule Bar App သွင်းပြီးပါပြီ!');
+    });
+
+    const installBtn = document.getElementById('pwaInstallBtn');
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          updateInstallBannerVisibility();
+        }
+      });
+    }
+
+    // Swipe-down to close game drawer on mobile
+    (function setupDrawerSwipe() {
+      const drawer = document.getElementById('gameDrawer');
+      const body = document.getElementById('gameDrawerBody');
+      if (!drawer || !body) return;
+
+      let startY = 0;
+      let currentY = 0;
+      let isDragging = false;
+
+      drawer.addEventListener('touchstart', (e) => {
+        if (body.scrollTop > 0) return;
+        startY = e.touches[0].clientY;
+        currentY = startY;
+        isDragging = true;
+        drawer.style.transition = 'none';
+      }, { passive: true });
+
+      drawer.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        currentY = e.touches[0].clientY;
+        const delta = currentY - startY;
+        if (delta > 0) {
+          drawer.style.transform = `translateY(${delta}px)`;
+        }
+      }, { passive: true });
+
+      drawer.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        const delta = currentY - startY;
+        drawer.style.transition = '';
+        if (delta > 110) {
+          drawer.style.transform = '';
+          hideGameModal();
+        } else {
+          drawer.style.transform = '';
+        }
+      });
+    })();
 
     init();
 
