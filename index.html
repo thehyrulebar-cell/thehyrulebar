@@ -107,6 +107,18 @@
 
   <!-- TAB 1: Main Game Case Shelf -->
   <main id="view-games" class="max-w-4xl mx-auto px-4 pt-5">
+    <!-- Featured Row (4 games: controlled by 'featured' or 'tag' column in Sheet) -->
+    <section id="featuredSection" class="hidden mb-6">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-amber-400 tracking-tight">✨ New &amp; Recommended</h2>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Featured</span>
+        </div>
+      </div>
+      <div id="featuredGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"></div>
+      <div class="mt-5 border-b border-slate-800/80"></div>
+    </section>
+
     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
       <div class="flex flex-wrap items-center gap-1.5">
         <button id="availFilterBtn" onclick="toggleAvailableFilter()"
@@ -612,6 +624,93 @@
       return `<span class="inline-block text-[10px] font-bold border px-2 py-0.5 rounded-md ${style}">${escapeHtml(label)}</span>`;
     }
 
+    function getFeaturedTag(g) {
+      const raw = g.featured ?? g.tag ?? g.badge ?? '';
+      return String(raw).trim();
+    }
+
+    function getFeaturedBadgeStyle(rawTag) {
+      const t = String(rawTag || '').trim().toUpperCase();
+      if (t === 'NEW') {
+        return { label: 'NEW', cls: 'bg-emerald-500 text-slate-950 border-emerald-300/60' };
+      }
+      if (t === 'HOT' || t === 'POPULAR') {
+        return { label: 'HOT', cls: 'bg-rose-500 text-white border-rose-300/60' };
+      }
+      if (t === 'RECOMMENDED' || t === 'PICK' || t === 'BEST') {
+        return { label: '★ PICK', cls: 'bg-amber-400 text-slate-950 border-amber-200/60' };
+      }
+      if (t && !/^(1|TRUE|YES)$/i.test(t)) {
+        return { label: rawTag.toUpperCase(), cls: 'bg-amber-400 text-slate-950 border-amber-200/60' };
+      }
+      return { label: '★ PICK', cls: 'bg-amber-400 text-slate-950 border-amber-200/60' };
+    }
+
+    function renderFeatured() {
+      const section = document.getElementById('featuredSection');
+      const grid = document.getElementById('featuredGrid');
+      if (!section || !grid) return;
+
+      const q = document.getElementById('searchInput').value.trim();
+      const sortBy = document.getElementById('sortSelect').value;
+      const isFiltering = Boolean(q) || showAvailableOnly || selectedPlatform !== 'all' || sortBy !== 'default';
+
+      if (isFiltering || !state.games.length) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      // Use games tagged in Sheet ('featured', 'tag', or 'badge' column)
+      let picked = state.games.filter(g => getFeaturedTag(g) !== '');
+
+      // Fallback before you add the column: show first 4 newest games
+      if (!picked.length) {
+        picked = [...state.games].sort(
+          (a, b) => (parseNumber(b.releaseYear) ?? 0) - (parseNumber(a.releaseYear) ?? 0)
+        );
+      }
+
+      const top4 = picked.slice(0, 4);
+      if (!top4.length) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      grid.innerHTML = top4.map(g => {
+        const realIdx = state.games.indexOf(g);
+        const safeCover = g.cover ? escapeHtml(encodeURI(String(g.cover))) : '';
+        const rawTag = getFeaturedTag(g);
+        const badge = rawTag ? getFeaturedBadgeStyle(rawTag) : { label: 'NEW', cls: 'bg-emerald-500 text-slate-950 border-emerald-300/60' };
+        const avail = isAnyOptionAvailable(g);
+
+        return `
+          <div onclick="openGameModal(${realIdx})"
+            class="group bg-slate-900/95 border border-amber-500/35 hover:border-amber-400 rounded-2xl overflow-hidden shadow-lg shadow-amber-500/5 cursor-pointer transition active:scale-[0.98] flex flex-col">
+            <div class="relative game-case w-full bg-slate-800 overflow-hidden shrink-0">
+              <img src="${safeCover}" alt="${escapeHtml(g.title)}" loading="eager" fetchpriority="high" decoding="async"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2 left-2 text-[10px] font-extrabold px-2 py-0.5 rounded-md border shadow ${badge.cls}">
+                ${escapeHtml(badge.label)}
+              </span>
+              ${g.score ? `
+                <span class="absolute top-2 right-2 bg-slate-950/85 backdrop-blur-sm text-amber-400 border border-amber-500/30 text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow">
+                  ★ ${escapeHtml(g.score)}
+                </span>` : ''}
+            </div>
+            <div class="p-2.5 flex-1 flex flex-col justify-between gap-1">
+              <h3 class="font-bold text-xs text-slate-100 line-clamp-2 leading-snug">${escapeHtml(g.title)}</h3>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold text-emerald-400 truncate">${escapeHtml(g.price || '—')}</span>
+                <span class="w-2 h-2 rounded-full shrink-0 ${avail ? 'bg-emerald-400' : 'bg-rose-400'}" title="${avail ? 'Available' : 'Rented'}"></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      section.classList.remove('hidden');
+    }
+
     function renderShelf(list) {
       const grid = document.getElementById('shelfGrid');
       document.getElementById('gameCount').textContent = hasLoadedOnce ? `${list.length} Games` : 'Loading...';
@@ -925,6 +1024,7 @@
         });
       }
 
+      renderFeatured();
       renderShelf(filtered);
     }
 
